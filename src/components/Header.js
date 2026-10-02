@@ -7,7 +7,7 @@ const links = [
   { href: "#features", label: "Features" },
   { href: "#sports", label: "Sports" },
   { href: "#community", label: "Community" },
-  { href: "#download", label: "Launch Status" },
+  { href: "#download", label: "Download" },
 ];
 
 export default function Header() {
@@ -34,10 +34,12 @@ export default function Header() {
         </nav>
 
         <a
-          href="#download"
+          href="https://play.google.com/store/apps/details?id=com.rovicu.app"
+          target="_blank"
+          rel="noopener noreferrer"
           className="hidden rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 px-5 py-2 text-sm font-semibold text-slate-950 transition hover:opacity-90 md:inline-block"
         >
-          Get Early Access
+          Download Now
         </a>
 
         <button

@@ -13,7 +13,7 @@ export default function Hero() {
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-4 py-1 text-xs font-medium text-sky-300">
               <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
-              Coming soon to Android
+              Now on Google Play
             </span>
           </div>
           <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight md:text-5xl">
@@ -30,11 +30,13 @@ export default function Hero() {
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
-              href="#download"
+              href="https://play.google.com/store/apps/details?id=com.rovicu.app"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:opacity-90"
             >
               <BellIcon />
-              Get Early Access
+              Download on Google Play
             </a>
             <a
               href="#features"

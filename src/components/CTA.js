@@ -9,20 +9,25 @@ export default function CTA() {
 
       <div className="relative mx-auto max-w-3xl px-6 text-center">
         <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-          Rovicu is Launching Soon
+          Rovicu is Live on Google Play
         </h2>
 
         <p className="mt-4 text-lg text-slate-400">
-          We're putting the finishing touches on Rovicu and completing the final
-          verification process before our official launch. Stay tuned—we can't
-          wait to welcome you.
+          Rovicu is available now on Google Play. Download it today and be
+          among the first to score matches, run tournaments and connect with
+          your sports community.
         </p>
 
         <div className="mt-10 flex justify-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-6 py-3 text-sm font-semibold text-sky-300">
+          <a
+            href="https://play.google.com/store/apps/details?id=com.rovicu.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-6 py-3 text-sm font-semibold text-sky-300 transition hover:bg-sky-500/20"
+          >
             <AndroidIcon />
-            Android • Launching Soon
-          </span>
+            Get it on Google Play
+          </a>
         </div>
       </div>
     </section>
