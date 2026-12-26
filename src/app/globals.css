@@ -10,6 +10,19 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-score: var(--font-inter);
+
+  /* Live-scores palette */
+  --color-sc-bg: #0b1022;
+  --color-sc-surface: #121a33;
+  --color-sc-raised: #1a2444;
+  --color-sc-line: #222d52;
+  --color-sc-muted: #a3aed2;
+  --color-sc-accent: #4c7dff;
+  --color-sc-live: #ff6b6b;
+  --color-sc-win: #3ecf8e;
+  --color-sc-draw: #8b95b8;
+  --color-sc-loss: #ff6b6b;
 }
 
 body {
@@ -53,3 +66,10 @@ html {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@keyframes live-pulse { 50% { opacity: 0.35; } }
+.live-dot { animation: live-pulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
