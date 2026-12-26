@@ -1,5 +1,5 @@
 // The backend's nearby matches (/public/:sport/nearby), shared by the
-// Nearby filters' routes. Server only: it reads ROVICU_API_HOST.
+// Nearby filters' routes. Server only: it reads RAILWAY_URL.
 
 export const RADII = new Set([10, 25, 50]);
 const MAX_PAGES = 3; // the backend lists 20 matches a page
@@ -47,7 +47,7 @@ export function readQuery(p, isSport) {
 }
 
 export function apiOrigin() {
-  const host = process.env.ROVICU_API_HOST;
+  const host = process.env.RAILWAY_URL;
   if (!host) return null;
   return (host.startsWith("http") ? host : `https://${host}`).replace(/\/$/, "");
 }
