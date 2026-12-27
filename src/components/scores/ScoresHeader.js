@@ -10,7 +10,6 @@ export default function ScoresHeader() {
     <header className="border-b border-sc-line bg-sc-surface">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-2 px-4 sm:px-5">
         <Link href="/" aria-label="Rovicu home" className="flex min-h-11 items-center gap-2">
-          <Logo size={26} />
           <span className="text-base font-extrabold uppercase tracking-[0.08em] text-white sm:text-lg sm:tracking-[0.12em]">ROVICU</span>
         </Link>
         <HeaderNav />
