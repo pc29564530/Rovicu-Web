@@ -26,7 +26,7 @@ export default function Tabs({ tabs, current, hrefFor, label }) {
 
 export function Panel({ title, children, className = "", action }) {
   return (
-    <section className={`overflow-hidden rounded-xl border border-sc-line bg-sc-surface ${className}`}>
+    <section className={`overflow-hidden rounded-2xl border border-sc-line bg-sc-surface ${className}`}>
       {title && (
         <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-3">
           <h2 className="text-[13px] font-bold">{title}</h2>

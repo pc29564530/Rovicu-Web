@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { headers } from "next/headers";
 import {
   SPORTS,
   genderOf,
   genderOfTournament,
   getLiveMatches,
-  getMatchesByDay,
   getSeasonStates,
   getStandings,
   getTournaments,
@@ -23,40 +21,14 @@ import Standings from "./Standings";
 import AutoRefresh from "./AutoRefresh";
 import DateStrip from "./DateStrip";
 import NationalFilter from "./CountryPicker";
-import { COUNTRIES, countryFromCode } from "@/lib/countries";
+import { COUNTRIES } from "@/lib/countries";
+import { SHOW, byImportance, getDayMatches, nationalCountry, pinRank } from "@/lib/dayMatches";
 import SearchBox from "./SearchBox";
 import { Panel } from "./Tabs";
-
-
-// Competitions listed first, in this order; the rest follow by name.
-const PINNED = [
-  "Premier League",
-  "La Liga",
-  "Serie A",
-  "Bundesliga",
-  "Ligue 1",
-  "UEFA Champions League",
-  "UEFA Europa League",
-  "Indian Super League",
-  "I-League",
-  "World Cup",
-  "Indian Premier League",
-  "All England Open",
-];
-const pinRank = (name) => {
-  const i = PINNED.indexOf(name);
-  return i === -1 ? PINNED.length : i;
-};
 
 const TABS = [
   ["matches", "Matches"],
   ["competitions", "Competitions"],
-];
-const SHOW = [
-  ["all", "All"],
-  ["live", "Live"],
-  ["nearby", "Nearby"],
-  ["national", "National"],
 ];
 const GENDERS = [
   ["all", "All"],
@@ -80,14 +52,10 @@ function inCountry(t, country) {
   return isNational(t) && nationOf(t)?.toLowerCase() === country.toLowerCase();
 }
 
-// The visitor's country, from Cloudflare's header, as the API names it.
-async function visitorCountry() {
-  return countryFromCode((await headers()).get("cf-ipcountry"));
-}
-
 // Explore is a sport's scores page: Matches and Competitions tabs, the day
 // strip, the All / Live / Nearby / National and gender filters, the
-// competitions list on the left and a table on the right.
+// competitions list on the left and a table on the right
+// when there is one (football).
 export default async function Explore({ sport, searchParams }) {
   const sp = await searchParams;
   const today = todayISO();
@@ -102,7 +70,7 @@ export default async function Explore({ sport, searchParams }) {
   const sportName = SPORTS.find(([k]) => k === sport)[1];
 
   // href is this page's URL with some of the state changed; defaults and the
-  // current day are left out so the plain URL stays /football.
+  // current day are left out so the plain URL stays /explore.
   const href = (over = {}) => {
     const s = { ...state, ...over };
     const p = new URLSearchParams();
@@ -113,7 +81,7 @@ export default async function Explore({ sport, searchParams }) {
     if (s.gender !== DEFAULTS.gender) p.set("gender", s.gender);
     if (s.comp) p.set("comp", s.comp);
     const q = p.toString().replace("%7Bdate%7D", "{date}").replace("%7Bcountry%7D", "{country}");
-    const base = sport === "football" ? "/" : `/${sport}`;
+    const base = sport === "football" ? "/explore" : `/${sport}`;
     return q ? `${base}?${q}` : base;
   };
 
@@ -123,20 +91,11 @@ export default async function Explore({ sport, searchParams }) {
   // visitor's country until they pick one.
   let country = "";
   if (state.show === "national") {
-    country = state.country || (await visitorCountry()) || "India";
+    country = await nationalCountry(state.country);
     state.country = country;
   }
 
-  // National asks for scope=national, which keeps only that country's
-  // domestic competitions as the app does. The filter below covers an API
-  // without scope, whose country filter also lets in internationals played
-  // by that country's team ("Sri Lanka tour of India").
-  const dayMatches =
-    state.show === "nearby"
-      ? []
-      : state.show === "national"
-        ? (await getMatchesByDay(state.date, { sport, country, scope: "national" })).filter((m) => isNational(m.tournament))
-        : await getMatchesByDay(state.date, { sport });
+  const dayMatches = await getDayMatches({ sport, date: state.date, show: state.show, country });
   const live = state.show === "nearby" ? [] : await getLiveMatches(sport);
 
   const genderOk = (m) => state.gender === "all" || genderOf(m) === state.gender;
@@ -145,11 +104,9 @@ export default async function Explore({ sport, searchParams }) {
     (m) => (state.show !== "live" || isLive(m)) && (!state.comp || m.tournament?.public_id === state.comp),
   );
   const liveCount = inGender.filter(isLive).length;
-  const groups = groupByTournament(shown).sort((a, b) => {
-    const la = a.matches.some(isLive), lb = b.matches.some(isLive);
-    if (la !== lb) return la ? -1 : 1;
-    return pinRank(a.tournament?.name) - pinRank(b.tournament?.name) || (a.tournament?.name ?? "").localeCompare(b.tournament?.name ?? "");
-  });
+  const groups = groupByTournament(shown).sort(byImportance);
+  // Only football leagues have a table to link to.
+  const leagues = new Set(sport === "football" ? tournaments.filter((t) => t.type === "league").map((t) => t.public_id) : []);
 
   // Competitions of this sport and gender, with the day's match count.
   const counts = new Map();
@@ -167,6 +124,7 @@ export default async function Explore({ sport, searchParams }) {
       ? (selected ?? comps.find((t) => t.type === "league" && t.n > 0) ?? comps.find((t) => t.type === "league"))
       : null;
   const table = featured ? await getStandings(featured.public_id, sport) : [];
+  const hasTable = table.length > 0;
 
   // Competitions tab: the same All / Live / Nearby / National filter as
   // Matches. Live is a competition in progress (its current season is
@@ -193,11 +151,11 @@ export default async function Explore({ sport, searchParams }) {
         : `No ${sport} matches on this day.`;
 
   return (
+    // The table's column is kept even when it is empty, so the match card is
+    // the same width for every sport.
     <div className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)] items-start gap-4 px-4 py-4 sm:px-5 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[232px_minmax(0,1fr)_320px]">
       {live.length > 0 && <AutoRefresh seconds={30} />}
-      <h1 className="sr-only">{sportName} live scores, fixtures and results</h1>
-
-      <nav aria-label="Competitions" className="hidden flex-col gap-0.5 rounded-xl border border-sc-line bg-sc-surface px-2 py-3 lg:flex">
+      <nav aria-label="Competitions" className="hidden flex-col gap-0.5 rounded-2xl border border-sc-line bg-sc-surface px-2 py-3 lg:flex">
         <h2 className="px-2 pb-2 text-[13px] font-bold">Competitions</h2>
         <SideLink href={href({ comp: "", tab: "matches" })} on={!state.comp} name="All competitions" n={inGender.length} />
         {comps.slice(0, 30).map((t) => (
@@ -212,7 +170,11 @@ export default async function Explore({ sport, searchParams }) {
         ))}
       </nav>
 
-      <main className="min-w-0 overflow-hidden rounded-xl border border-sc-line bg-sc-surface">
+      <main className="min-w-0 overflow-hidden rounded-2xl border border-sc-line bg-sc-surface">
+        <h1 className="px-4 pb-2 pt-4 text-2xl font-extrabold tracking-tight sm:text-[28px] sm:leading-9">
+          Explore <span className="text-sc-accent">{sportName}</span>
+          <span className="sr-only"> live scores, fixtures and results</span>
+        </h1>
         <div className="flex flex-wrap items-center gap-x-3 border-b border-sc-line px-1.5">
           <nav aria-label="Show" className="flex">
             {TABS.map(([k, name]) => (
@@ -295,7 +257,12 @@ export default async function Explore({ sport, searchParams }) {
             ) : (
               groups.map((g) => (
                 <section key={g.tournament?.public_id ?? "other"}>
-                  <TournamentHeader tournament={g.tournament} extra={sport === "football" ? g.matches[0]?.round : null} sport={sport} />
+                  <TournamentHeader
+                    tournament={g.tournament}
+                    extra={sport === "football" ? g.matches[0]?.round : null}
+                    sport={sport}
+                    standings={leagues.has(g.tournament?.public_id)}
+                  />
                   {g.matches.map((m) => (
                     <MatchRow key={m.public_id} m={m} sport={sport} />
                   ))}
@@ -382,8 +349,8 @@ export default async function Explore({ sport, searchParams }) {
         )}
       </main>
 
-      <aside className="flex min-w-0 flex-col gap-4">
-        {featured && table.length > 0 && (
+      {hasTable && (
+        <aside className="min-w-0">
           <Panel
             title={featured.name}
             action={
@@ -394,15 +361,8 @@ export default async function Explore({ sport, searchParams }) {
           >
             <Standings rows={table.slice(0, 10)} compact />
           </Panel>
-        )}
-        {sport !== "football" && live.length > 0 && (
-          <Panel title="Live now">
-            {live.slice(0, 6).map((m) => (
-              <MatchRow key={m.public_id} m={m} sport={sport} />
-            ))}
-          </Panel>
-        )}
-      </aside>
+        </aside>
+      )}
     </div>
   );
 }
@@ -436,8 +396,8 @@ export function Pill({ href, on, children }) {
       href={href}
       scroll={false}
       aria-current={on ? "true" : undefined}
-      className={`flex min-h-[30px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ${
-        on ? "bg-white text-sc-bg" : "bg-sc-raised text-white hover:bg-sc-line"
+      className={`flex min-h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold ${
+        on ? "bg-sc-accent text-sc-bg" : "bg-sc-raised text-white hover:bg-sc-line"
       }`}
     >
       {children}

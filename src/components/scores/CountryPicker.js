@@ -33,8 +33,8 @@ export default function NationalFilter({ countries, active, country, template, c
   return (
     <>
       <span
-        className={`flex min-h-[30px] items-center overflow-hidden rounded-full text-[13px] font-semibold ${
-          active ? "bg-white text-sc-bg" : "bg-sc-raised text-white"
+        className={`flex min-h-8 items-center overflow-hidden rounded-full text-[13px] font-semibold ${
+          active ? "bg-sc-accent text-sc-bg" : "bg-sc-raised text-white"
         }`}
       >
         <button
@@ -42,7 +42,7 @@ export default function NationalFilter({ countries, active, country, template, c
           onClick={open}
           aria-haspopup="dialog"
           aria-label={active && country ? `National: ${country}. Change country` : "National: choose a country"}
-          className={`flex min-h-[30px] items-center gap-1.5 pl-3 ${active ? "pr-1.5" : "pr-3 hover:bg-sc-line"}`}
+          className={`flex min-h-8 items-center gap-1.5 pl-3.5 ${active ? "pr-1.5" : "pr-3.5 hover:bg-sc-line"}`}
         >
           {picked?.flag ? <span aria-hidden="true">{picked.flag}</span> : <FlagIcon />}
           <span className="max-w-[140px] truncate">{active && country ? country : "National"}</span>
@@ -52,7 +52,7 @@ export default function NationalFilter({ countries, active, country, template, c
             href={clearHref}
             scroll={false}
             aria-label="Clear the country"
-            className="grid min-h-[30px] place-items-center pl-1 pr-2.5 text-sc-bg/60 hover:text-sc-bg"
+            className="grid min-h-8 place-items-center pl-1 pr-2.5 text-sc-bg hover:opacity-70"
           >
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
               <path d="M6 6l12 12M18 6L6 18" />

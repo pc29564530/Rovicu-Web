@@ -29,7 +29,7 @@ export default async function SearchPage({ searchParams }) {
             href={`/search?${k === "football" ? "" : `sport=${k}&`}q=${encodeURIComponent(term)}`}
             aria-current={k === sport ? "true" : undefined}
             className={`flex min-h-[30px] items-center rounded-full px-3 text-[13px] font-semibold ${
-              k === sport ? "bg-white text-sc-bg" : "bg-sc-raised text-white hover:bg-sc-line"
+              k === sport ? "bg-sc-accent text-sc-bg" : "bg-sc-raised text-white hover:bg-sc-line"
             }`}
           >
             {name}

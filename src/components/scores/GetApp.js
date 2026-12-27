@@ -2,7 +2,7 @@
 export const PLAY_URL = "https://play.google.com/store/apps/details?id=com.rovicu.app";
 
 // The Google Play mark: the four-colour play triangle.
-function PlayIcon({ size = 18 }) {
+export function PlayIcon({ size = 18 }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24">
       <path fill="#00D7FE" d="M3.6 2.2 13.4 12 3.6 21.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1Z" />
@@ -30,7 +30,7 @@ export default function GetApp({ compact = false }) {
     >
       <PlayIcon size={compact ? 16 : 22} />
       {compact ? (
-        <span>Get the app</span>
+        <span className="hidden sm:inline">Get the app</span>
       ) : (
         <span className="flex flex-col leading-tight">
           <span className="text-[10px] uppercase tracking-wide text-sc-muted">Get it on</span>

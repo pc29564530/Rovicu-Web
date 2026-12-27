@@ -13,7 +13,7 @@ const LIVE_STATUSES = new Set(["live", "halftime", "extra_time", "penalties"]);
 
 function base(sport) {
   const host = process.env.RAILWAY_URL;
-  if (!host) throw new Error("ROVICU_API_HOST is not set");
+  if (!host) throw new Error("RAILWAY_URL is not set");
   const origin = host.startsWith("http") ? host : `https://${host}`;
   return `${origin.replace(/\/$/, "")}/public/${sport}`;
 }

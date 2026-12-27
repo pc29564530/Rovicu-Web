@@ -33,6 +33,14 @@ function Side({ team, score, won, lost, showScore }) {
   );
 }
 
+export function Chevron() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-sc-muted">
+      <path d="M9 5l7 7-7 7" />
+    </svg>
+  );
+}
+
 // MatchRow is one line of a fixtures list, linking to the match page. href
 // overrides the link; null renders a row that is not a link (a match with no
 // page on the site). note is an extra line under the teams, such as a venue.
@@ -68,21 +76,35 @@ export default function MatchRow({ m, showDate = false, sport = "football", href
 }
 
 // TournamentHeader heads a competition's matches, linking to its page unless
-// linked is false (a local tournament with no page on the site).
-export function TournamentHeader({ tournament, extra, sport = "football", linked = true }) {
+// linked is false (a local tournament with no page on the site). standings adds
+// a link to its table.
+export function TournamentHeader({ tournament, extra, sport = "football", linked = true, standings = false }) {
   if (!tournament) {
     return <div className="flex min-h-[38px] items-center bg-sc-raised px-3 text-[13px] font-bold">Other matches</div>;
   }
   const Head = linked ? Link : "div";
-  return (
+  const head = (
     <Head
       {...(linked ? { href: `/${sport}/league/${tournament.public_id}` } : {})}
-      className="flex min-h-[38px] items-center gap-2 bg-sc-raised px-3 text-[13px] hover:text-white"
+      className="flex min-h-11 min-w-0 flex-1 items-center gap-2 bg-sc-raised px-3 text-[13px] hover:text-white"
     >
       <Crest src={tournament.logo_url} name={tournament.name} size={18} />
       <span className="truncate font-bold">{tournament.name}</span>
       <span className="truncate text-xs text-sc-muted">{tournament.country}</span>
       {extra && <span className="ml-auto shrink-0 text-xs text-sc-muted">{extra}</span>}
     </Head>
+  );
+  if (!standings) return head;
+  return (
+    <div className="flex items-stretch bg-sc-raised">
+      {head}
+      <Link
+        href={`/${sport}/league/${tournament.public_id}?tab=table`}
+        aria-label={`${tournament.name} standings`}
+        className="flex shrink-0 items-center pl-1 pr-4 text-[13px] font-semibold text-sc-accent hover:underline"
+      >
+        Standings
+      </Link>
+    </div>
   );
 }
