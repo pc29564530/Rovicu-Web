@@ -356,7 +356,7 @@ const ageOf = (dob) => {
 };
 
 // PlayerRow is one squad line; it links to the player page where the site
-// has one (football).
+// has one (football and cricket).
 function PlayerRow({ p, sport }) {
   const age = ageOf(p.date_of_birth);
   const body = (
@@ -372,8 +372,8 @@ function PlayerRow({ p, sport }) {
   const cls = "flex min-h-[52px] items-center gap-3 border-t border-sc-line px-4 py-1.5";
   return (
     <li>
-      {sport === "football" ? (
-        <Link href={`/football/player/${p.public_id}`} className={`${cls} hover:bg-sc-raised`}>
+      {(sport === "football" || sport === "cricket") && p.public_id ? (
+        <Link href={`/${sport}/player/${p.public_id}`} className={`${cls} hover:bg-sc-raised`}>
           {body}
         </Link>
       ) : (

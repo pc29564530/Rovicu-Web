@@ -285,7 +285,7 @@ function Scorecard({ m, card }) {
       <h2 className="flex min-h-[44px] items-center justify-between gap-3 bg-sc-raised px-4 text-sm font-bold">
         <span className="flex min-w-0 items-center gap-2">
           <Crest src={i.team?.logo_url} name={i.team?.name} size={18} />
-          <span className="truncate">{i.team?.name ?? `Innings ${i.inning_number}`}</span>
+          <span className="truncate">{i.team?.name ?? `Innings ${i.inning}`}</span>
         </span>
         <span className="shrink-0 tabular-nums">
           {i.score}/{i.wickets} <span className="font-medium text-sc-muted">({i.overs} ov)</span>
@@ -293,11 +293,11 @@ function Scorecard({ m, card }) {
       </h2>
       {i.batting.length === 0 && i.bowling.length === 0 ? (
         <p className="border-t border-sc-line px-4 py-4 text-sc-muted">
-          Run rate {i.run_rate ?? "–"}. The batting and bowling cards are not available for this innings.
+          Run rate {i.run_rate?.toFixed(2) ?? "–"}. The batting and bowling cards are not available for this innings.
         </p>
       ) : (
         <>
-          {i.batting.length > 0 && <Batting rows={i.batting} extras={i.extras} total={`${i.score}/${i.wickets} (${i.overs} ov)`} />}
+          {i.batting.length > 0 && <Batting rows={i.batting} extras={i.extras} total={`${i.runs}/${i.wickets} (${i.overs} ov)`} />}
           {i.bowling.length > 0 && <Bowling rows={i.bowling} />}
           {i.fall_of_wickets.length > 0 && (
             <p className="border-t border-sc-line px-4 py-3 text-xs leading-relaxed text-sc-muted">
@@ -315,6 +315,18 @@ function Scorecard({ m, card }) {
 
 const num = "w-11 px-1 text-right tabular-nums";
 
+// PlayerName is a scorecard row's player, linked to the player page once the
+// API has matched the row to a player (player.public_id is null until then).
+function PlayerName({ player }) {
+  console.log("Player: ", player?.player_public_id)
+  if (!player?.player_public_id) return player?.player_name;
+  return (
+    <Link href={`/cricket/player/${player.player_public_id}`} className="hover:text-sc-accent hover:underline">
+      {player.player_name}
+    </Link>
+  );
+}
+
 function Batting({ rows, extras, total }) {
   return (
     <div className="overflow-x-auto">
@@ -328,11 +340,11 @@ function Batting({ rows, extras, total }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((b) => (
+          {rows.map((b, n) => (
             <tr key={b.public_id} className="border-t border-sc-line">
               <th scope="row" className="px-4 py-2 text-left font-normal">
                 <span className="block font-semibold">
-                  {b.player_name}
+                  <PlayerName player={b} />
                   {b.is_batting && <span className="text-sc-accent">{b.is_striker ? " *" : ""}</span>}
                 </span>
                 <span className="block text-xs text-sc-muted">{b.is_out ? b.dismissal_text || "out" : b.is_batting ? "batting" : "not out"}</span>
@@ -346,7 +358,7 @@ function Batting({ rows, extras, total }) {
           ))}
           <tr className="border-t border-sc-line">
             <th scope="row" className="px-4 py-2 text-left font-normal text-sc-muted">Extras</th>
-            <td className={num}>{extras}</td>
+             <td className={num}>{extras}</td>
             <td colSpan={4} />
           </tr>
           <tr className="border-t border-sc-line font-bold">
@@ -374,7 +386,9 @@ function Bowling({ rows }) {
         <tbody>
           {rows.map((b) => (
             <tr key={b.public_id} className="border-t border-sc-line">
-              <th scope="row" className="px-4 py-2 text-left font-semibold">{b.player_name}</th>
+              <th scope="row" className="px-4 py-2 text-left font-semibold">
+                <PlayerName player={b} />
+              </th>
               <td className={num}>{`${Math.floor(b.balls / 6)}${b.balls % 6 ? `.${b.balls % 6}` : ""}`}</td>
               <td className={num}>{b.maidens}</td>
               <td className={num}>{b.runs}</td>

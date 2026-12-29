@@ -71,7 +71,10 @@ export const getUpcomingMatches = (sport = "football") =>
 
 export const getMatch = (id, sport = "football") =>
   isUuid(id) ? get(`/matches/${id}`, { revalidate: 15, sport }) : null;
-// A finished cricket match's scorecard: { innings: [...] }, or null.
+// A finished cricket match's scorecard, in the app's shape: { innings: [{
+// inning, team, runs, wickets, overs, run_rate, extras, batting, bowling,
+// fall_of_wickets }] }, each batting and bowling row with player: { public_id,
+// name } (public_id null until the player is matched). Null when unavailable.
 export const getScorecard = (id) =>
   isUuid(id) ? get(`/matches/${id}/scorecard`, { revalidate: 300, sport: "cricket" }) : null;
 export const getMatchEvents = (id) =>
@@ -137,7 +140,11 @@ export async function getSeasonStates(tournaments, sport = "football") {
 export const isNational = (t) => (t?.scope ? t.scope === "national" : !!t && t.type !== "international");
 export const nationOf = (t) => t?.nation ?? t?.country ?? null;
 
-export const getPlayer = (id) => (isUuid(id) ? get(`/players/${id}`, { revalidate: 3600 }) : null);
+// getPlayer is a player's profile. A cricket player's attributes carry role,
+// country, batting and bowling styles and career_stats, grouped as
+// { batting: { test: { runs: "4512", ... } }, bowling: {...} }.
+export const getPlayer = (id, sport = "football") =>
+  isUuid(id) ? get(`/players/${id}`, { revalidate: 3600, sport }) : null;
 
 // getTeam is a team's details (/teams/:id). Until the backend serves that,
 // the team is looked up in the teams list.

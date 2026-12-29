@@ -287,6 +287,7 @@ async function Lineups({ m }) {
   if (lineups.length < 2) {
     return <p className="px-4 py-12 text-center text-sc-muted">Lineups are usually announced about an hour before kick-off.</p>;
   }
+  console.log("Line up: ", lineups)
   const home = lineups.find((l) => l.team?.public_id === m.home_team?.public_id) ?? lineups[0];
   const away = lineups.find((l) => l !== home) ?? lineups[1];
   return (
